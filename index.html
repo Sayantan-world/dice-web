@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DICE: Decoupling Capability from Intervention Necessity in LLM Tutoring</title>
+  <meta name="description"
+    content="DICE decouples whether an LLM tutor should intervene from what it says. NeurIPS 2026 project page for Intervention Value, DICE-Bench, and session-level math tutoring results.">
+  <meta name="author" content="Sayantan Pal, Kaiyi Ji, Rohini K. Srihari">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="./static/images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/index.css">
+</head>
+
+<body id="top">
+  <a class="skip" href="#overview">Skip to content</a>
+  <header class="topnav">
+    <div class="logo-bar">
+      <a class="corner-logo neurips" href="https://neurips.cc/" target="_blank" rel="noopener">
+        <img src="./static/images/neurips.svg" alt="NeurIPS">
+      </a>
+      <a class="corner-logo cse" href="https://engineering.buffalo.edu/computer-science-engineering.html"
+        target="_blank" rel="noopener">
+        <img src="./static/images/ub-cse.png"
+          alt="Department of Computer Science and Engineering, University at Buffalo">
+      </a>
+    </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <nav id="nav-links" class="nav-links" aria-label="Page">
+      <a href="#overview">Overview</a>
+      <a href="#problem">Problem</a>
+      <a href="#method">Method</a>
+      <a href="#benchmark">Benchmark</a>
+      <a href="#results">Results</a>
+      <a href="#citation">Cite</a>
+    </nav>
+  </header>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="wordmark">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="3" y="3" width="58" height="58" rx="14" fill="#3f5f73" />
+          <rect x="10" y="10" width="44" height="44" rx="10" fill="#fff" />
+          <circle cx="22" cy="22" r="3.4" fill="#3f5f73" />
+          <circle cx="42" cy="22" r="3.4" fill="#3f5f73" />
+          <circle cx="32" cy="32" r="3.4" fill="#c4a484" />
+          <circle cx="22" cy="42" r="3.4" fill="#3f5f73" />
+          <circle cx="42" cy="42" r="3.4" fill="#3f5f73" />
+        </svg>
+        <span>DICE</span>
+      </div>
+      <h1>Decoupling Capability from Intervention Necessity in LLM Tutoring</h1>
+      <p class="expansion">Decision-aware Intervention Calibration in Math Education</p>
+      <p class="authors">
+        <a href="https://sayantan-world.github.io/" target="_blank" rel="noopener">Sayantan Pal</a>,
+        <a href="https://jikaiyi.github.io/" target="_blank" rel="noopener">Kaiyi Ji</a>,
+        <a href="https://www.acsu.buffalo.edu/~rohini/" target="_blank" rel="noopener">Rohini K. Srihari</a>
+      </p>
+      <p class="affiliation">Department of Computer Science and Engineering, University at Buffalo</p>
+      <div class="badges">
+        <div class="badge-row">
+          <a class="badge" href="https://neurips.cc/virtual/2026/loc/atlanta/poster/151451" target="_blank"
+            rel="noopener"><b>NeurIPS 2026</b><em>Main</em></a>
+          <a class="badge arxiv" href="https://arxiv.org/abs/2610.04825" target="_blank"
+            rel="noopener"><b>arXiv</b><em>2610.04825</em></a>
+          <a class="badge paper" href="https://openreview.net/pdf?id=aa9Or06597" target="_blank"
+            rel="noopener"><b>Paper</b><em>PDF</em></a>
+          <a class="badge gh" href="https://github.com/Sayantan-world/DICE" target="_blank" rel="noopener"><b><svg
+                viewBox="0 0 16 16" aria-hidden="true">
+                <path fill="currentColor"
+                  d="M8 .2C3.6.2 0 3.8 0 8.2c0 3.5 2.3 6.5 5.5 7.6.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1.1-2.7-1.1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.2-.1-.2-.3-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.2 0 3.1-1.9 3.7-3.7 3.9.3.3.6.8.6 1.5v2.2c0 .2.1.5.5.4A8.2 8.2 0 0 0 16 8.2C16 3.8 12.4.2 8 .2z" />
+              </svg> GitHub</b><em>Code</em></a>
+          <a class="badge model" href="https://huggingface.co/chocokiddo/DICE-Policy" target="_blank"
+            rel="noopener"><b>Model</b><em>DICE-Policy</em></a>
+        </div>
+        <div class="badge-row">
+          <a class="badge data" href="https://huggingface.co/datasets/chocokiddo/DICE-Bench" target="_blank"
+            rel="noopener"><b>Dataset</b><em>DICE-Bench</em></a>
+          <a class="badge slides" href="https://sayantan-world.github.io/assets/dice/slides.pdf" target="_blank"
+            rel="noopener"><b>Slides</b><em>PDF</em></a>
+          <a class="badge poster" href="https://sayantan-world.github.io/assets/dice/poster.pdf" target="_blank"
+            rel="noopener"><b>Poster</b><em>PDF</em></a>
+          <a class="badge video"
+            href="https://recorder-v3.slideslive.com/#/share?share=115022&amp;s=5429fe9c-982c-4a73-96c1-695b0b019bcb"
+            target="_blank" rel="noopener"><b>Video</b><em>Talk</em></a>
+          <a class="badge lic" href="https://github.com/Sayantan-world/DICE/blob/main/LICENSE" target="_blank"
+            rel="noopener"><b>License</b><em>MIT</em></a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section" id="overview">
+      <div class="wrap prose">
+        <p class="kicker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M5 5h14v14H5z" />
+            <path d="M8 9h8M8 12h8M8 15h5" />
+          </svg>
+          Abstract
+        </p>
+        <h2>Fluent guidance is not the same as useful intervention</h2>
+        <p>LLM tutors are typically trained to generate the next teacher utterance, implicitly assuming that every
+          student turn warrants a response. However, our experiments indicate that this conflates tutoring capability
+          (what to say) with intervention necessity (whether to say it). We introduce DICE, a framework that decouples
+          intervention decisions from response generation by first selecting an explicit pedagogical action. To
+          calibrate this action selection policy, we define Intervention Value (IV), a rollout-grounded counterfactual
+          metric that compares each action against non-intervention. IV shows that many prescribed interventions provide
+          little or no marginal benefit.</p>
+        <p>We further introduce DICE-Bench, a multi-variant math tutoring benchmark with skill-preserving problem
+          variants for session-level evaluation. Using IV-weighted and KL-regularized policy optimization, DICE learns
+          to intervene selectively while preserving tutoring effectiveness. In simulated tutoring sessions, DICE reduces
+          the over-intervention rate to near zero while guiding students to correct solutions in approximately 3–4 fewer
+          turns on average than existing Socratic tutoring baselines.</p>
+      </div>
+    </section>
+
+    <section class="section" id="problem">
+      <div class="wrap-wide">
+        <p class="kicker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" />
+            <path d="M12 8v5M12 16.5h.01" />
+          </svg>
+          The gap
+        </p>
+        <h2>Tutors learn what to say, not whether to say it</h2>
+        <div class="prose">
+          <p>Existing tutors generate a teacher response at every turn. Training labels are usually written with the
+            gold solution in view, so intervention always looks justified. The deployed tutor only sees the student’s
+            reply. Models trained on that answer-aware supervision inherit the annotator’s decisiveness without the
+            evidence that justified it.</p>
+        </div>
+        <div class="grid-2" style="margin-top:1rem">
+          <article class="callout orange">
+            <h3>
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path
+                  d="M5 4.5h13.2a2.8 2.8 0 0 1 2.8 2.8v6.2a2.8 2.8 0 0 1-2.8 2.8H11l-3.4 3.1v-3.1H5a2.8 2.8 0 0 1-2.8-2.8V7.3A2.8 2.8 0 0 1 5 4.5z"
+                  fill="#b15a24" />
+                <path d="M7.1 10.4l2.1 2.1 4.2-4.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"
+                  stroke-linejoin="round" />
+                <path
+                  d="M15.2 14.8h11a2.6 2.6 0 0 1 2.6 2.6v4.2a2.6 2.6 0 0 1-2.6 2.6h-4.6l-2.6 2.4v-2.4h-3.8a2.6 2.6 0 0 1-2.6-2.6v-4.2a2.6 2.6 0 0 1 2.6-2.6z"
+                  fill="#d4894a" />
+                <path d="M18.4 19.2h6.4M18.4 21.6h4" fill="none" stroke="#fff" stroke-width="1.4"
+                  stroke-linecap="round" />
+              </svg>
+              Over-intervention
+            </h3>
+            <p>The student already has the right answer, and the tutor keeps guiding. In the printing-and-binding
+              example, SocraticLM continues for extra turns after the student reaches 6 homes and $24 left.</p>
+          </article>
+          <article class="callout rose">
+            <h3>
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path
+                  d="M8 3.2h10.4L24.6 9.4V26.6a2.2 2.2 0 0 1-2.2 2.2H8a2.2 2.2 0 0 1-2.2-2.2V5.4A2.2 2.2 0 0 1 8 3.2z"
+                  fill="#fff" stroke="#a34545" stroke-width="1.5" stroke-linejoin="round" />
+                <path d="M18.2 3.6V9.6h6" fill="none" stroke="#a34545" stroke-width="1.5" stroke-linejoin="round" />
+                <circle cx="15.2" cy="18.6" r="5.6" fill="#a34545" />
+                <path d="M12.6 18.7l1.7 1.7 3.5-3.8" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"
+                  stroke-linejoin="round" />
+                <path d="M11.4 14.6l7.6 8.2" fill="none" stroke="#a34545" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+              False acceptance
+            </h3>
+            <p>The student makes an arithmetic error, and the tutor says “That’s correct.” On the library-bookcase
+              problem, SocraticLM accepts 420 books; the answer is 620. DICE sends the student back to the faulty step.
+            </p>
+          </article>
+        </div>
+        <figure class="figure">
+          <a href="./static/images/fig-teaser.svg" target="_blank" rel="noopener">
+            <img src="./static/images/fig-teaser.svg"
+              alt="Two failure modes. On the left, an existing tutor keeps guiding after a correct answer while DICE accepts and advances. On the right, an existing tutor accepts an incorrect count of 420 books while DICE asks the student to recheck and then accepts 620.">
+          </a>
+          <figcaption>On the left, the student already has the right answer and the usual tutor keeps talking. DICE
+            accepts the step and moves on. On the right, the student says 420 books instead of 620. The usual tutor
+            calls that correct. DICE sends them back to the step that went wrong.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="method">
+      <div class="wrap-wide">
+        <p class="kicker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 7h16M4 12h10M4 17h13" />
+          </svg>
+          Method
+        </p>
+        <h2>Decide first, then reply</h2>
+        <div class="prose">
+          <p>At each turn the tutor sees the problem, the conversation so far, the step the student is working on, the
+            instruction it was given, and the student’s latest reply. It chooses what to do before it writes anything.
+            One choice is to accept the step and move on. The others are real help: fix the arithmetic, offer a hint,
+            answer a question, ask the student to explain, or bring them back to the current step.</p>
+        </div>
+        <ol class="steps">
+          <li class="sage">
+            <div class="step-no" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M5 12h14" />
+                <path d="M13 6l6 6-6 6" />
+              </svg>
+            </div>
+            <h3>Intervene or not?</h3>
+            <p class="math"><span class="label">Choice</span>â ∈ { <em>a</em><sub>0</sub> } ∪ <em>A</em><sup>+</sup></p>
+            <p>Accept and advance, or take an active action. The decision is explicit, so over-intervention and false
+              acceptance can be measured at the policy level.</p>
+          </li>
+          <li class="mist">
+            <div class="step-no" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="4" y="4" width="7" height="7" rx="1.5" />
+                <rect x="13" y="4" width="7" height="7" rx="1.5" />
+                <rect x="4" y="13" width="7" height="7" rx="1.5" />
+                <rect x="13" y="13" width="7" height="7" rx="1.5" />
+              </svg>
+            </div>
+            <h3>Which action?</h3>
+            <p class="math"><span class="label">Action set</span><em>A</em> = { <em>a</em><sub>0</sub>,
+              <em>a</em><sub>1</sub>, <em>a</em><sub>2</sub>, <em>a</em><sub>3</sub>, <em>a</em><sub>4</sub>,
+              <em>a</em><sub>5</sub> }
+            </p>
+            <p>Accept, arithmetic repair, a conceptual hint, answering a question, asking for justification, or
+              refocusing the current subgoal.</p>
+          </li>
+          <li class="sand">
+            <div class="step-no" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M5 6h14v9H8l-3 3z" />
+              </svg>
+            </div>
+            <h3>How to say it?</h3>
+            <p class="math"><span class="label">Utterance</span>if â = <em>a</em><sub>0</sub>, acknowledge; else
+              <em>u</em> ∼ p(· | <em>x</em>, â)
+            </p>
+            <p>Accept gets a short acknowledgment and the tutor moves on. Any other action is written by a generator
+              conditioned on that action.</p>
+          </li>
+        </ol>
+
+        <article class="iv">
+          <p class="iv-kicker">Intervention value</p>
+          <p class="eq">IV(<em>x</em>, <em>a</em>) = μ(<em>x</em>, <em>a</em>) − μ(<em>x</em>, <em>a</em><sub>0</sub>)
+          </p>
+          <p>How much action <em>a</em> helps beyond simply accepting. Positive means the move is useful, near zero
+            means it adds nothing, and negative means it hurts. IV lies in [−1, 1], and IV(<em>x</em>,
+            <em>a</em><sub>0</sub>) = 0.
+          </p>
+        </article>
+
+        <figure class="figure">
+          <a href="./static/images/fig-architecture.svg" target="_blank" rel="noopener">
+            <img src="./static/images/fig-architecture.svg"
+              alt="How DICE is built and used. SocraTeach becomes easy, source, and hard triplets with an action label at each turn. A policy then chooses the action, and that action conditions the tutor’s reply.">
+          </a>
+          <figcaption>Each problem is rewritten as an easier version, the original, and a harder version, and every turn
+            is labeled with what the tutor should do. The policy picks that move, and the reply is written from it.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="benchmark">
+      <div class="wrap-wide">
+        <p class="kicker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 19V5M4 19h16" />
+            <path d="M8 16V10M12 16V7M16 16v-4" />
+          </svg>
+          DICE-Bench
+        </p>
+        <h2>Same skill, three difficulties, an explicit action</h2>
+        <div class="prose">
+          <p>Tutoring datasets such as MathDial and SocraTeach always pair a context with something the teacher should
+            say, so a model never learns when to stay quiet, and each problem shows up on its own. DICE-Bench starts
+            from SocraTeach, which itself comes from GSM8K and MAWPS. Every problem is kept as one skill and written
+            three ways: easier, as published, and harder. The skill does not change. What changes is how many steps the
+            reasoning takes, how much arithmetic it needs, and how the question is worded.</p>
+          <p>DICE-Bench contains <strong>10,273</strong> matched triplets and <strong>20,477</strong> cleaned turn-level
+            decisions, filtered from 25,121 raw annotations. Dialogue-derived states contribute 7,625 decisions.
+            Step-level states contribute 4,728 easy and 8,124 hard decisions.</p>
+        </div>
+
+        <figure class="figure">
+          <a href="./static/images/fig-triplets.svg" target="_blank" rel="noopener">
+            <img src="./static/images/fig-triplets.svg"
+              alt="One printing-and-binding problem written three ways that keep the same skill. The easy version answers $4, the original answers $250, and the harder version adds sales tax and answers $270.">
+          </a>
+          <figcaption>One printing-and-binding problem, written three ways that keep the same skill: an easy version at
+            $4, the original at $250, and a harder one that adds sales tax and comes to $270.</figcaption>
+        </figure>
+
+        <figure class="figure slim">
+          <a href="./static/images/fig-difficulty.svg" target="_blank" rel="noopener">
+            <img src="./static/images/fig-difficulty.svg"
+              alt="How the three versions of each problem get harder. Steps, operations, equations, and numbers rise from easy to hard. Question length jumps from easy to the original, then levels off.">
+          </a>
+          <figcaption>Across all 10,273 problems, the harder version takes more steps, more operations, and more
+            numbers. The wording gets longer from the easy version to the original, then barely grows after that.
+          </figcaption>
+        </figure>
+
+        <h3 class="subhead">Six pedagogical actions</h3>
+        <div class="table-wrap">
+          <table class="defs">
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>When the tutor uses it</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Accept and advance</td>
+                <td>The student has met the current subgoal, so the tutor acknowledges the step and moves on.</td>
+              </tr>
+              <tr>
+                <td>Arithmetic repair</td>
+                <td>The reasoning is right but the calculation is wrong. The tutor fixes the arithmetic and keeps the
+                  subgoal.</td>
+              </tr>
+              <tr>
+                <td>Conceptual hint</td>
+                <td>The student misunderstands the idea or the operation. The tutor gives a light cue, not the full
+                  solution.</td>
+              </tr>
+              <tr>
+                <td>Handle question</td>
+                <td>The student asks for clarification. The tutor answers, then returns them to the subgoal.</td>
+              </tr>
+              <tr>
+                <td>Ask for justification</td>
+                <td>The answer may be right, but the reasoning is missing or thin. The tutor asks the student to explain
+                  the step.</td>
+              </tr>
+              <tr>
+                <td>Refocus subgoal</td>
+                <td>The student skips ahead or drifts. The tutor brings attention back to the current step.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-3" style="margin-top:0.9rem">
+          <article class="callout good">
+            <h3>55.6% helpful</h3>
+            <p>Of 2,367 target interventions, IV &gt; 0. Mean IV is 0.131.</p>
+          </article>
+          <article class="callout warn">
+            <h3>21.3% neutral</h3>
+            <p>IV = 0. The prescribed move does not beat simply accepting.</p>
+          </article>
+          <article class="callout bad">
+            <h3>23.2% harmful</h3>
+            <p>IV &lt; 0. Together with neutral cases, 44.4% have zero or negative value.</p>
+          </article>
+    </section>
+
+    <section class="section" id="results">
+      <div class="wrap-wide">
+        <p class="kicker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 19V5M10 19V9M16 19v-6M4 19h16" />
+          </svg>
+          Results
+        </p>
+        <h2>Selective intervention, fewer turns, no unsafe accepts</h2>
+        <div class="prose">
+          <p>Unless noted, the teacher is Qwen-2.5-7B-Instruct and the student simulator is Qwen-2.5-1.5B-Instruct. The
+            policy backbone used end to end is Qwen-2.5-7B-Instruct with a LoRA adapter. DICE is compared under three
+            inference rules: MAP, Cost (λ = 0.25), and Threshold (τ = 0.8).</p>
+        </div>
+
+        <h3 class="subhead">Turn-level action prediction</h3>
+        <figure class="figure slim">
+          <a href="./static/images/fig-policy.svg" target="_blank" rel="noopener">
+            <img src="./static/images/fig-policy.svg"
+              alt="Turn-level action prediction for three models. Macro-F1 rises with supervised training and again with IV calibration. The lowest over-intervention is 1.37 percent on Qwen-2.5-7B.">
+          </a>
+          <figcaption>The tutor gets better at picking the right move as we go from an untouched model, to ordinary
+            training, to training that asks whether the move actually helps. The most careful version steps in when it
+            should not only 1.37% of the time.</figcaption>
+        </figure>
+        <p class="center" style="color:var(--muted); margin:0 auto 0.8rem; max-width:74ch;">Accuracy and macro-F1 are
+          percentages. Over-intervention is lower-is-better. <strong>Bold</strong> is best in the column and <span
+            style="text-decoration:underline">underline</span> is second best. IV-calibrated Qwen-2.5-7B is the default
+          policy: 84.95% accuracy, 72.13 macro-F1, 1.37% over-intervention. The same model pretrained scores 14.66%,
+          10.15, and 26.78%.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="txt">Training</th>
+                <th>Acc.</th>
+                <th>Macro-F1</th>
+                <th>OverInt. ↓</th>
+                <th>q− F1</th>
+                <th>q F1</th>
+                <th>q+ F1</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group">
+                <td colspan="8">Llama-3.1-8B-Instruct</td>
+              </tr>
+              <tr>
+                <td>Llama-3.1-8B</td>
+                <td class="txt">Pretrained</td>
+                <td>3.42</td>
+                <td>3.32</td>
+                <td>38.42</td>
+                <td>2.26</td>
+                <td>4.05</td>
+                <td>3.43</td>
+              </tr>
+              <tr>
+                <td>Llama-3.1-8B</td>
+                <td class="txt">SFT (diagnosis + action)</td>
+                <td>74.54</td>
+                <td>57.64</td>
+                <td>5.82</td>
+                <td>60.07</td>
+                <td>43.50</td>
+                <td>60.61</td>
+              </tr>
+              <tr>
+                <td>Llama-3.1-8B</td>
+                <td class="txt">SFT (action)</td>
+                <td>76.78</td>
+                <td>61.83</td>
+                <td>4.64</td>
+                <td>64.51</td>
+                <td>40.02</td>
+                <td>68.10</td>
+              </tr>
+              <tr>
+                <td>Llama-3.1-8B</td>
+                <td class="txt">IV-calibrated SFT</td>
+                <td class="second">84.65</td>
+                <td class="second">71.43</td>
+                <td>2.79</td>
+                <td class="second">74.54</td>
+                <td class="second">49.75</td>
+                <td class="best">79.67</td>
+              </tr>
+              <tr class="group">
+                <td colspan="8">Qwen-2.5-3B-Instruct</td>
+              </tr>
+              <tr>
+                <td>Qwen-2.5-3B</td>
+                <td class="txt">Pretrained</td>
+                <td>8.99</td>
+                <td>11.25</td>
+                <td>38.47</td>
+                <td>6.78</td>
+                <td>13.13</td>
+                <td>11.94</td>
+              </tr>
+              <tr>
+                <td>Qwen-2.5-3B</td>
+                <td class="txt">SFT (diagnosis + action)</td>
+                <td>33.28</td>
+                <td>23.20</td>
+                <td>17.16</td>
+                <td>27.14</td>
+                <td>18.56</td>
+                <td>24.92</td>
+              </tr>
+              <tr>
+                <td>Qwen-2.5-3B</td>
+                <td class="txt">SFT (action)</td>
+                <td>72.83</td>
+                <td>60.22</td>
+                <td>10.51</td>
+                <td>69.41</td>
+                <td>35.83</td>
+                <td>68.71</td>
+              </tr>
+              <tr>
+                <td>Qwen-2.5-3B</td>
+                <td class="txt">IV-calibrated SFT</td>
+                <td>79.47</td>
+                <td>65.17</td>
+                <td>3.18</td>
+                <td>65.82</td>
+                <td>49.74</td>
+                <td>67.30</td>
+              </tr>
+              <tr class="group">
+                <td colspan="8">Qwen-2.5-7B-Instruct</td>
+              </tr>
+              <tr>
+                <td>Qwen-2.5-7B</td>
+                <td class="txt">Pretrained</td>
+                <td>14.66</td>
+                <td>10.15</td>
+                <td>26.78</td>
+                <td>7.62</td>
+                <td>12.93</td>
+                <td>7.32</td>
+              </tr>
+              <tr>
+                <td>Qwen-2.5-7B</td>
+                <td class="txt">SFT (diagnosis + action)</td>
+                <td>57.87</td>
+                <td>53.70</td>
+                <td>7.14</td>
+                <td>60.10</td>
+                <td>29.55</td>
+                <td>64.95</td>
+              </tr>
+              <tr>
+                <td>Qwen-2.5-7B</td>
+                <td class="txt">SFT (action)</td>
+                <td>76.39</td>
+                <td>62.74</td>
+                <td class="second">1.76</td>
+                <td>63.65</td>
+                <td>46.81</td>
+                <td>62.92</td>
+              </tr>
+              <tr class="dice">
+                <td>Qwen-2.5-7B</td>
+                <td class="txt">IV-calibrated SFT</td>
+                <td class="best">84.95</td>
+                <td class="best">72.13</td>
+                <td class="best">1.37</td>
+                <td class="best">75.08</td>
+                <td class="best">52.26</td>
+                <td class="second">77.17</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subhead">Single-problem tutoring</h3>
+        <figure class="figure slim">
+          <a href="./static/images/fig-single.svg" target="_blank" rel="noopener">
+            <img src="./static/images/fig-single.svg"
+              alt="Single-problem tutoring. DICE-Threshold holds accuracy at 0.787 while over-intervention falls to 0.002.">
+          </a>
+          <figcaption>When DICE only steps in if it is sure, students still solve the problem about 79% of the time, and
+            the tutor almost never interrupts a correct step.</figcaption>
+        </figure>
+        <p class="center" style="color:var(--muted); margin:0 auto 0.8rem; max-width:74ch;">Budget K = 8 turns. Bold and
+          underline are best and second best among tutoring methods, not the student-only rows. DICE-MAP has the highest
+          accuracy (0.797). DICE-Threshold cuts over-intervention to 0.002 while holding accuracy at 0.787.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>K</th>
+                <th>Acc. ↑</th>
+                <th>q− ↑</th>
+                <th>q ↑</th>
+                <th>q+ ↑</th>
+                <th>Turns ↓</th>
+                <th>OverInt. ↓</th>
+                <th>FalseAcc. ↓</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group">
+                <td colspan="9">Student-only question answering</td>
+              </tr>
+              <tr>
+                <td>Zero-shot</td>
+                <td>1</td>
+                <td>0.231</td>
+                <td>0.436</td>
+                <td>0.184</td>
+                <td>0.072</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>Chain-of-thought</td>
+                <td>1</td>
+                <td>0.240</td>
+                <td>0.436</td>
+                <td>0.196</td>
+                <td>0.088</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>CoT + gold steps</td>
+                <td>1</td>
+                <td>0.256</td>
+                <td>0.488</td>
+                <td>0.164</td>
+                <td>0.116</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>K attempts</td>
+                <td>8</td>
+                <td>0.274</td>
+                <td>0.504</td>
+                <td>0.224</td>
+                <td>0.096</td>
+                <td>1.402</td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr class="group">
+                <td colspan="9">Socratic tutoring</td>
+              </tr>
+              <tr>
+                <td>StratL-inspired steering</td>
+                <td>8</td>
+                <td>0.703</td>
+                <td>0.804</td>
+                <td>0.784</td>
+                <td>0.512</td>
+                <td>1.559</td>
+                <td>0.381</td>
+                <td>0.394</td>
+              </tr>
+              <tr>
+                <td>Ft. MathDial</td>
+                <td>8</td>
+                <td>0.550</td>
+                <td>0.668</td>
+                <td>0.616</td>
+                <td>0.368</td>
+                <td>2.653</td>
+                <td>0.673</td>
+                <td class="best">0.133</td>
+              </tr>
+              <tr>
+                <td>Socratic prompting</td>
+                <td>8</td>
+                <td>0.762</td>
+                <td class="second">0.920</td>
+                <td>0.804</td>
+                <td>0.564</td>
+                <td>2.875</td>
+                <td>0.486</td>
+                <td>0.391</td>
+              </tr>
+              <tr>
+                <td>SocraticLM</td>
+                <td>8</td>
+                <td>0.700</td>
+                <td>0.816</td>
+                <td>0.760</td>
+                <td>0.524</td>
+                <td class="best">1.165</td>
+                <td>0.190</td>
+                <td>0.546</td>
+              </tr>
+              <tr class="dice">
+                <td>DICE-MAP</td>
+                <td>8</td>
+                <td class="best">0.797</td>
+                <td>0.916</td>
+                <td class="best">0.862</td>
+                <td class="second">0.599</td>
+                <td>1.845</td>
+                <td>0.020</td>
+                <td>0.369</td>
+              </tr>
+              <tr class="dice">
+                <td>DICE-Cost (λ = 0.25)</td>
+                <td>8</td>
+                <td>0.773</td>
+                <td>0.912</td>
+                <td class="second">0.852</td>
+                <td>0.539</td>
+                <td>1.773</td>
+                <td class="second">0.008</td>
+                <td>0.386</td>
+              </tr>
+              <tr class="dice">
+                <td>DICE-Threshold (τ = 0.8)</td>
+                <td>8</td>
+                <td class="second">0.787</td>
+                <td class="best">0.923</td>
+                <td>0.812</td>
+                <td class="best">0.614</td>
+                <td class="second">1.624</td>
+                <td class="best">0.002</td>
+                <td class="second">0.335</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subhead">Session-level tutoring</h3>
+        <p class="center" style="color:var(--muted); margin:0 auto 0.8rem; max-width:74ch;">250 triplets, shared 20-turn
+          budget, order q− → q → q+. All-3 is full-triplet success. Vars. is the average number of variants solved. Bold
+          and underline are best and second best inside the Qwen block. In the Llama block, the better of the two
+          methods is bold.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>All-3 ↑</th>
+                <th>q− ↑</th>
+                <th>q ↑</th>
+                <th>q+ ↑</th>
+                <th>Vars. ↑</th>
+                <th>Turns ↓</th>
+                <th>OverInt. ↓</th>
+                <th>UnsafeAcc. ↓</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group">
+                <td colspan="9">Student: Qwen-2.5-1.5B-Instruct</td>
+              </tr>
+              <tr>
+                <td>StratL</td>
+                <td>0.440</td>
+                <td>0.868</td>
+                <td>0.700</td>
+                <td>0.440</td>
+                <td>2.008</td>
+                <td>15.112</td>
+                <td>0.768</td>
+                <td>0.272</td>
+              </tr>
+              <tr>
+                <td>Ft. MathDial</td>
+                <td>0.080</td>
+                <td>0.516</td>
+                <td>0.284</td>
+                <td>0.080</td>
+                <td>0.880</td>
+                <td>19.164</td>
+                <td>0.904</td>
+                <td>0.008</td>
+              </tr>
+              <tr>
+                <td>Socratic prompting</td>
+                <td>0.216</td>
+                <td>0.772</td>
+                <td>0.508</td>
+                <td>0.216</td>
+                <td>1.496</td>
+                <td>18.048</td>
+                <td>0.880</td>
+                <td>0.076</td>
+              </tr>
+              <tr>
+                <td>SocraticLM</td>
+                <td>0.376</td>
+                <td>0.844</td>
+                <td>0.644</td>
+                <td>0.376</td>
+                <td>1.864</td>
+                <td>14.884</td>
+                <td>0.420</td>
+                <td>0.400</td>
+              </tr>
+              <tr class="dice">
+                <td>DICE-MAP</td>
+                <td class="second">0.532</td>
+                <td class="second">0.928</td>
+                <td class="second">0.824</td>
+                <td class="second">0.532</td>
+                <td class="second">2.284</td>
+                <td>13.048</td>
+                <td>0.036</td>
+                <td class="best">0.000</td>
+              </tr>
+              <tr class="dice">
+                <td>DICE-Cost (λ = 0.25)</td>
+                <td class="best">0.564</td>
+                <td class="second">0.928</td>
+                <td class="best">0.832</td>
+                <td class="best">0.564</td>
+                <td class="best">2.324</td>
+                <td class="best">11.940</td>
+                <td class="second">0.028</td>
+                <td class="best">0.000</td>
+              </tr>
+              <tr class="dice">
+                <td>DICE-Threshold (τ = 0.8)</td>
+                <td>0.500</td>
+                <td class="best">0.948</td>
+                <td>0.804</td>
+                <td>0.500</td>
+                <td>2.252</td>
+                <td class="second">12.852</td>
+                <td class="best">0.024</td>
+                <td class="best">0.000</td>
+              </tr>
+              <tr class="group">
+                <td colspan="9">Student: Llama-3.2-1B-Instruct</td>
+              </tr>
+              <tr>
+                <td>SocraticLM</td>
+                <td>0.236</td>
+                <td>0.836</td>
+                <td>0.608</td>
+                <td>0.236</td>
+                <td>1.680</td>
+                <td>16.648</td>
+                <td>0.248</td>
+                <td>0.340</td>
+              </tr>
+              <tr class="dice">
+                <td>DICE-Cost (λ = 0.25)</td>
+                <td class="best">0.340</td>
+                <td class="best">0.924</td>
+                <td class="best">0.724</td>
+                <td class="best">0.340</td>
+                <td class="best">1.988</td>
+                <td class="best">15.616</td>
+                <td class="best">0.052</td>
+                <td class="best">0.000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="center" style="color:var(--muted); font-size:0.92rem; margin-top:0.55rem;">On the Llama student,
+          DICE-Cost raises all-three success from 0.236 to 0.340, cuts over-intervention by 79% (0.248 to 0.052), and
+          brings unsafe acceptance from 0.340 to 0.</p>
+
+        <figure class="figure">
+          <a href="./static/images/fig-session.svg" target="_blank" rel="noopener">
+            <img src="./static/images/fig-session.svg"
+              alt="Session-level tutoring. DICE-Cost solves all three variants for more sessions, with over-intervention near 2.4 percent and about 2.32 variants solved in fewer turns.">
+          </a>
+          <figcaption>DICE-Cost finishes more of the three versions, and it does so in fewer turns. It interrupts a
+            correct step only about 2.4% of the time.</figcaption>
+        </figure>
+
+      </div>
+    </section>
+
+    <section class="section" id="citation">
+      <div class="wrap">
+        <div class="prose">
+          <h2>Takeaway</h2>
+          <p>A tutor that replies at every turn confuses being able to help with needing to help. Intervention Value
+            makes that difference measurable: many labeled interventions do no better than letting the student continue,
+            and some do worse. DICE chooses the action first. In a shared 20-turn session it solves all three variants
+            more often, in about 11.9 turns, with over-intervention near zero and no unsafe final-answer acceptances.
+          </p>
+        </div>
+        <div class="bib-head">
+          <h2>BibTeX</h2>
+          <button id="copy-bib" type="button">Copy</button>
+        </div>
+        <pre id="bibtex"><code>@inproceedings{pal2026dice,
+  title     = {{DICE}: Decoupling Capability from Intervention Necessity in {LLM} Tutoring},
+  author    = {Sayantan Pal and Kaiyi Ji and Rohini Srihari},
+  booktitle = {The Fortieth Annual Conference on Neural Information Processing Systems},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=aa9Or06597}
+}</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Correspondence: <a href="mailto:spal5@buffalo.edu">spal5@buffalo.edu</a></p>
+    <p>Supported in part by NSF Grant No. 2214070. Computing resources were provided by the Empire AI Consortium.</p>
+  </footer>
+  <script src="./static/js/index.js"></script>
+</body>
+
+</html>

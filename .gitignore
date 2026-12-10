@@ -1,0 +1,26 @@
+# Local reference material used to build the site. Not part of the website.
+.docs/
+.overleaf/
+
+# macOS
+.DS_Store
+.DS_store
+.AppleDouble
+.LSOverride
+Icon?
+
+# Editors and local tooling
+.idea/
+.vscode/
+.cursor/
+*.swp
+*.swo
+*~
+
+# Environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+node_modules/
+.cache/
